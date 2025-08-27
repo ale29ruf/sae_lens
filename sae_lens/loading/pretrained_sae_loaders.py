@@ -1052,18 +1052,20 @@ def sparsify_huggingface_loader(
         filename=weights_filename,
         force_download=force_download,
     )
-    cfg_dict, state_dict = sparsify_disk_loader(
+    cfg_dict, state_dict = sparsify_disk_loader(repo_id, folder_name,
         Path(sae_path).parent, device=device, cfg_overrides=cfg_overrides
     )
     return cfg_dict, state_dict, None
 
 
 def sparsify_disk_loader(
+    repo_id: str, 
+    folder_name: str,  
     path: str | Path,
     device: str = "cpu",
     cfg_overrides: dict[str, Any] | None = None,
 ) -> tuple[dict[str, Any], dict[str, torch.Tensor]]:
-    cfg_dict = get_sparsify_config_from_disk(path, device, cfg_overrides)
+    cfg_dict = get_sparsify_config_from_hf(repo_id, folder_name, device)
 
     weight_path = Path(path) / SPARSIFY_WEIGHTS_FILENAME
     state_dict_loaded = load_file(weight_path, device=device)
